@@ -9,7 +9,7 @@ import Foundation
 import SnapKit
 
 
-struct StarWorsCharacter {
+struct StarWarsCharacter {
     let name: String
     let height: String
     let mass: String
