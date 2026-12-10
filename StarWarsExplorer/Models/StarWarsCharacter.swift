@@ -9,9 +9,16 @@ import Foundation
 import SnapKit
 
 
-struct StarWarsCharacter {
+struct StarWarsCharacter: Codable {
     let name: String
     let height: String
     let mass: String
     let birthYear: String
+    
+    enum CodingKeys: String, CodingKey {
+        case name
+        case height
+        case mass
+        case birthYear = "birth_year"
+    }
 }

@@ -9,30 +9,13 @@ import Foundation
 
 class CharactersViewModel {
     private var characters: [StarWarsCharacter] = []
+    private let networkService  = NetworkService()
     
-    func loadCharacters() {
-        characters = [
-            StarWarsCharacter(
-                        name: "Darth Vader",
-                        height: "202",
-                        mass: "136",
-                        birthYear: "41.9BBY"
-                    ),
-            
-            StarWarsCharacter(
-                        name: "Luke Skywalker",
-                        height: "172",
-                        mass: "77",
-                        birthYear: "19BBY"
-                    ),
-            
-            StarWarsCharacter(
-                        name: "Yoda",
-                        height: "66",
-                        mass: "17",
-                        birthYear: "896BBY"
-                    )
-                ]
+    
+    func loadCharacters() async throws {
+        let receivedCharacters = try await networkService.fetchCharacters()
+        
+        characters = receivedCharacters
     }
     func numberOfCharacters() -> Int {
         return characters.count

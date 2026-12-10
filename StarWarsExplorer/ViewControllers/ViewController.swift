@@ -30,18 +30,7 @@ class ViewController: UIViewController {
            
         setupUI()
         setupConstraints()
-        
-        viewModel.loadCharacters()
-        print(viewModel.numberOfCharacters())
-        let character = viewModel.character(at: 0)
-        
-        print (character.name)
-        print (character.height)
-        
-        collectionView.reloadData()
-        
-        
-        
+        loadData()
     }
     
     func setupUI() {
@@ -62,6 +51,16 @@ class ViewController: UIViewController {
             $0.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom)
         }
         
+    }
+    private func loadData() {
+        Task {
+            do {
+                try await viewModel.loadCharacters()
+                collectionView.reloadData()
+            } catch {
+                print ("Ошибка загрузки: \(error)")
+            }
+        }
     }
 
 }
