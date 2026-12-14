@@ -17,7 +17,7 @@ class CharacterCell: UICollectionViewCell {
     private let massLabel = UILabel()
     
     override init(frame: CGRect) {
-            super.init(frame: frame)
+        super.init(frame: frame)
         
         setupUI()
         setupConstraints()
@@ -76,7 +76,25 @@ class CharacterCell: UICollectionViewCell {
         nameLabel.text = character.name
         heightLabel.text = "Рост: \(character.height) см"
         massLabel.text = "Вес: \(character.mass) кг"
+        
+        characterImageView.image = UIImage(systemName: "person.fill")
+        guard let imageURL = character.imageURL else {
+            
+            return
+        }
+        loadCharacterImage(from: imageURL)
     }
-
+    private func loadCharacterImage(from url: URL) {
+        
+        Task {
+            do {
+                let image = try await ImageLoader.shared.loadImage(from: url)
+                
+                characterImageView.image = image
+                
+            } catch {
+                print("Ошибка загрузки изображения: \(error)")
+            }
+        }
     }
-
+}
