@@ -10,12 +10,18 @@ import Foundation
 class CharactersViewModel {
     private var characters: [StarWarsCharacter] = []
     private let networkService  = NetworkService()
-    
+    private(set) var state: ViewState = .idle
     
     func loadCharacters() async throws {
-        let receivedCharacters = try await networkService.fetchCharacters()
-        
-        characters = receivedCharacters
+        state = .loading
+        do {
+            let receivedCharacters = try await networkService.fetchCharacters()
+            characters = receivedCharacters
+            state = .success
+        } catch {
+            state = .failure(error.localizedDescription)
+            throw error
+        }
     }
     func numberOfCharacters() -> Int {
         return characters.count
