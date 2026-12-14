@@ -16,6 +16,8 @@ class CharacterCell: UICollectionViewCell {
     private let heightLabel = UILabel()
     private let massLabel = UILabel()
     
+    private var imageTask: Task<Void, Never>?
+    
     override init(frame: CGRect) {
         super.init(frame: frame)
         
@@ -73,6 +75,9 @@ class CharacterCell: UICollectionViewCell {
         
     }
     func configure(with character: StarWarsCharacter) {
+        imageTask?.cancel()
+        imageTask = nil
+        
         nameLabel.text = character.name
         heightLabel.text = "Рост: \(character.height) см"
         massLabel.text = "Вес: \(character.mass) кг"
@@ -85,16 +90,31 @@ class CharacterCell: UICollectionViewCell {
         loadCharacterImage(from: imageURL)
     }
     private func loadCharacterImage(from url: URL) {
-        
-        Task {
+
+        imageTask = Task { [weak self] in
+
             do {
                 let image = try await ImageLoader.shared.loadImage(from: url)
-                
-                characterImageView.image = image
-                
+
+                guard !Task.isCancelled else {
+                    return
+                }
+
+                self?.characterImageView.image = image
+
             } catch {
+                guard !Task.isCancelled else {
+                    return
+                }
+
                 print("Ошибка загрузки изображения: \(error)")
             }
         }
+    }
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        imageTask?.cancel()
+        imageTask = nil
+        characterImageView.image = UIImage(systemName: "person.fill")
     }
 }
